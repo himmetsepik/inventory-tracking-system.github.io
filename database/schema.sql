@@ -1,0 +1,90 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ email VARCHAR(180) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('admin','personel','rapor') NOT NULL DEFAULT 'rapor',
+ must_change BOOLEAN NOT NULL DEFAULT TRUE,
+ session_version INT UNSIGNED NOT NULL DEFAULT 1,
+ active BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS warehouses (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL UNIQUE,
+ location VARCHAR(150) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS suppliers (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ email VARCHAR(180) NOT NULL,
+ phone VARCHAR(40) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ code VARCHAR(40) NOT NULL UNIQUE,
+ name VARCHAR(100) NOT NULL,
+ category_id INT UNSIGNED NOT NULL,
+ unit ENUM('adet','m','kg') NOT NULL,
+ min_stock INT UNSIGNED NOT NULL,
+ FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB;
+
+-- Miktarlar binde birim olarak saklanır. Örnek: 12,500 m = 12500.
+CREATE TABLE IF NOT EXISTS stock_balances (
+ warehouse_id INT UNSIGNED NOT NULL,
+ product_id INT UNSIGNED NOT NULL,
+ quantity INT UNSIGNED NOT NULL DEFAULT 0,
+ PRIMARY KEY (warehouse_id,product_id),
+ FOREIGN KEY (warehouse_id) REFERENCES warehouses(id),
+ FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_warehouses (
+ user_id INT UNSIGNED NOT NULL,
+ warehouse_id INT UNSIGNED NOT NULL,
+ PRIMARY KEY (user_id,warehouse_id),
+ FOREIGN KEY (user_id) REFERENCES users(id),
+ FOREIGN KEY (warehouse_id) REFERENCES warehouses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ type ENUM('giris','cikis','transfer','sayim') NOT NULL,
+ product_id INT UNSIGNED NOT NULL,
+ source_id INT UNSIGNED NULL,
+ target_id INT UNSIGNED NULL,
+ supplier_id INT UNSIGNED NULL,
+ quantity INT UNSIGNED NOT NULL,
+ counted_quantity INT UNSIGNED NULL,
+ user_id INT UNSIGNED NOT NULL,
+ note VARCHAR(250) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX (created_at),
+ FOREIGN KEY (product_id) REFERENCES products(id),
+ FOREIGN KEY (source_id) REFERENCES warehouses(id),
+ FOREIGN KEY (target_id) REFERENCES warehouses(id),
+ FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
+ FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ action VARCHAR(255) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS login_limits (
+ address_hash CHAR(64) PRIMARY KEY,
+ window_start BIGINT UNSIGNED NOT NULL,
+ attempts INT UNSIGNED NOT NULL
+) ENGINE=InnoDB;

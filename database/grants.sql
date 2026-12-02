@@ -1,0 +1,11 @@
+GRANT INSERT, UPDATE ON kamera_envanter.users TO 'kamera_web'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON kamera_envanter.categories TO 'kamera_web'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON kamera_envanter.products TO 'kamera_web'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON kamera_envanter.warehouses TO 'kamera_web'@'localhost';
+GRANT INSERT, UPDATE, DELETE ON kamera_envanter.suppliers TO 'kamera_web'@'localhost';
+GRANT INSERT, DELETE ON kamera_envanter.user_warehouses TO 'kamera_web'@'localhost';
+GRANT INSERT, UPDATE ON kamera_envanter.stock_balances TO 'kamera_web'@'localhost';
+GRANT INSERT ON kamera_envanter.stock_movements TO 'kamera_web'@'localhost';
+GRANT INSERT ON kamera_envanter.audit_logs TO 'kamera_web'@'localhost';
+GRANT SELECT ON kamera_envanter.* TO 'kamera_web'@'localhost';
+GRANT INSERT,UPDATE,DELETE ON kamera_envanter.login_limits TO 'kamera_web'@'localhost';
